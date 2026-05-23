@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>咨询管理 - 后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, 'Microsoft YaHei', sans-serif; background: #f0f2f5; padding: 30px; }
+        h1 { font-size: 24px; color: #333; margin-bottom: 20px; }
+        .section { background: white; border-radius: 12px; padding: 24px; margin-bottom: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .consult-item { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .consult-item .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+        .consult-item .cid { color: #667eea; font-weight: bold; font-size: 13px; }
+        .consult-item .contact { color: #555; font-size: 13px; }
+        .consult-item .time { color: #999; font-size: 12px; }
+        .status-badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .status-open { background: #fff8e1; color: #f57f17; }
+        .status-answered { background: #e8f5e9; color: #2e7d32; }
+        .status-closed { background: #f0f0f0; color: #999; }
+        .msg-item { border-left: 3px solid #e0e0e0; padding: 10px 14px; margin: 8px 0; border-radius: 0 8px 8px 0; }
+        .msg-item.agent { border-left-color: #6366f1; background: #f8f9ff; }
+        .msg-item.customer { border-left-color: #f59e0b; background: #fffbeb; }
+        .msg-item .role { font-size: 11px; font-weight: 600; color: #999; margin-bottom: 3px; }
+        .msg-item.agent .role { color: #6366f1; }
+        .msg-item .content { font-size: 13px; color: #333; line-height: 1.6; white-space: pre-wrap; }
+        .msg-item .time { font-size: 11px; color: #d1d5db; margin-top: 2px; }
+        .reply-area { margin-top: 10px; display: flex; gap: 8px; }
+        .reply-area textarea { flex: 1; padding: 10px 14px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 13px; font-family: inherit; min-height: 60px; resize: vertical; }
+        .reply-area button { padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 10px; font-size: 13px; cursor: pointer; font-weight: 600; align-self: flex-end; }
+        .reply-area button:hover { background: #5566d4; }
+        .back-link { display: inline-block; margin-bottom: 16px; color: #667eea; text-decoration: none; font-size: 14px; }
+        .back-link:hover { text-decoration: underline; }
+        .empty { text-align: center; padding: 60px; color: #999; }
+        .empty .icon { font-size: 48px; margin-bottom: 10px; }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 24px; border-radius: 50px; font-size: 14px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h1>💬 咨询洽谈管理 <span style="font-size:14px;color:#999;font-weight:normal;">（AI回复自动处理）</span></h1>
+        <div>
+            <a href="/admin" style="color:#667eea;text-decoration:none;font-size:13px;padding:6px 14px;border:1px solid #667eea;border-radius:20px;margin-right:8px;">📋 订单管理</a>
+            <a href="/admin/logout" style="color:#e74c3c;text-decoration:none;font-size:13px;padding:6px 14px;border:1px solid #e74c3c;border-radius:20px;">退出</a>
+        </div>
+    </div>
+
+    <!-- 统计 -->
+    <div class="section">
+        <div style="display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="background:#f8f9fa;border-radius:10px;padding:14px 20px;text-align:center;min-width:100px;">
+                <div style="font-size:22px;font-weight:bold;color:#333;">{{ consults|length }}</div>
+                <div style="font-size:12px;color:#999;margin-top:3px;">总咨询</div>
+            </div>
+            <div style="background:#fff8e1;border-radius:10px;padding:14px 20px;text-align:center;min-width:100px;">
+                <div style="font-size:22px;font-weight:bold;color:#f57f17;">{{ consults|selectattr('status', 'equalto', 'open')|list|length }}</div>
+                <div style="font-size:12px;color:#999;margin-top:3px;">待回复</div>
+            </div>
+            <div style="background:#e8f5e9;border-radius:10px;padding:14px 20px;text-align:center;min-width:100px;">
+                <div style="font-size:22px;font-weight:bold;color:#2e7d32;">{{ consults|selectattr('status', 'equalto', 'answered')|list|length }}</div>
+                <div style="font-size:12px;color:#999;margin-top:3px;">已回复</div>
+            </div>
+            <div style="background:#f0f0f0;border-radius:10px;padding:14px 20px;text-align:center;min-width:100px;">
+                <div style="font-size:22px;font-weight:bold;color:#999;">{{ consults|selectattr('status', 'equalto', 'closed')|list|length }}</div>
+                <div style="font-size:12px;color:#999;margin-top:3px;">已关闭</div>
+            </div>
+        </div>
+    </div>
+
+    {% if consults %}
+        {% for consult in consults %}
+        <div class="consult-item" id="consult-{{ consult.id }}">
+            <div class="header">
+                <div>
+                    <span class="cid">#{{ consult.id }}</span>
+                    <span class="contact">📞 {{ consult.contact }}</span>
+                    <span style="margin-left:8px;font-size:12px;color:#9ca3af;">👤 {{ consult.name }}</span>
+                </div>
+                <div>
+                    <span class="status-badge status-{{ consult.status }}">
+                        {% if consult.status == 'open' %}🔴 待回复
+                        {% elif consult.status == 'answered' %}🟢 已回复
+                        {% else %}⚪ 已关闭{% endif %}
+                    </span>
+                    {% if consult.order_id %}
+                    <span style="margin-left:8px;font-size:11px;color:#999;">📎 {{ consult.order_id }}</span>
+                    {% endif %}
+                    <span class="time" style="margin-left:8px;">{{ consult.created_at }}</span>
+                </div>
+            </div>
+
+            <!-- 消息历史 -->
+            <div style="margin-top:8px;">
+                {% for msg in consult.messages %}
+                <div class="msg-item {{ msg.role }}">
+                    <div class="role">
+                        {% if msg.role == 'agent' %}🤖 AI助手{% else %}👤 客户{% endif %}
+                    </div>
+                    <div class="content">{{ msg.content }}</div>
+                    <div class="time">{{ msg.created_at }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- 回复区域（仅对open/answered状态显示） -->
+            {% if consult.status != 'closed' %}
+            <div class="reply-area" id="replyArea-{{ consult.id }}">
+                <textarea id="replyText-{{ consult.id }}" placeholder="输入AI回复内容..." rows="2"></textarea>
+                <button onclick="sendReply('{{ consult.id }}')" id="replyBtn-{{ consult.id }}">💬 回复</button>
+                <button onclick="closeConsult('{{ consult.id }}')" style="padding:10px 14px;background:#f0f0f0;color:#999;border:1px solid #e0e0e0;border-radius:10px;font-size:12px;cursor:pointer;align-self:flex-end;">关闭</button>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty">
+            <div class="icon">📭</div>
+            <p>还没有咨询记录</p>
+        </div>
+    {% endif %}
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function sendReply(consultId) {
+        const textarea = document.getElementById('replyText-' + consultId);
+        const content = textarea.value.trim();
+        const btn = document.getElementById('replyBtn-' + consultId);
+        if (!content) { showToast('请输入回复内容'); return; }
+        btn.disabled = true;
+        btn.textContent = '⏳ 发送中...';
+        fetch('/api/consult/reply/' + consultId, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({content: content})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                textarea.value = '';
+                btn.textContent = '✅ 已回复';
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast('发送失败');
+                btn.disabled = false;
+                btn.textContent = '💬 回复';
+            }
+        })
+        .catch(() => {
+            showToast('网络错误');
+            btn.disabled = false;
+            btn.textContent = '💬 回复';
+        });
+    }
+
+    function closeConsult(consultId) {
+        if (!confirm('确认关闭此咨询？')) return;
+        fetch('/api/consult/close/' + consultId, { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) location.reload();
+                else showToast('操作失败');
+            })
+            .catch(() => showToast('网络错误'));
+    }
+    </script>
+</body>
+</html>

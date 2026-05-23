@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 敏感数据
+xhs_cookies.json
+idle_cookies.json
+*.cookies.json
+orders.json
+consultations.json
+finance.json
+tunnel_url.txt
+
+# 调试截图（只排除debug相关）
+debug_*.py
+debug_*.png
+publish_*.png
+xhs_*.png
+zbj_*.png
+idle_*.png
+before_publish*.png
+creator_*.png
+login_state.png
+message_*.png
+python_search.png
+search_*.png
+goofish_*.png
+
+# 脚本/备份
+*.bat
+*.vbs
+
+# 环境变量
+.env
+.env.*
+!.env.example
+
+# 日志
+*.log
+auto_publish.log
+
+# 缓存
+.cache/
+blog_posts/*.json

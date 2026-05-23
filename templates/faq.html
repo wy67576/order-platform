@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}常见问题 - 码上帮 编程代做{% endblock %}
+{% block body %}
+
+
+<div class="page-header">
+  <h1>❓ 常见问题</h1>
+  <p>你想知道的都在这里</p>
+</div>
+
+<div class="container">
+  <style>
+    .faq-item { background: white; border-radius: 12px; margin-bottom: 12px; overflow: hidden; border: 1px solid #e8ecf1; }
+    .faq-q { padding: 18px 22px; font-weight: 600; font-size: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; color: #1a1a2e; }
+    .faq-q .arrow { color: #b0b0b0; transition: transform 0.2s; }
+    .faq-a { padding: 0 22px 18px; font-size: 14px; color: #6b7280; line-height: 1.8; display: none; }
+    .faq-item.open .faq-a { display: block; }
+    .faq-item.open .arrow { transform: rotate(180deg); }
+  </style>
+
+  <div class="faq-item open">
+    <div class="faq-q">📌 怎么收费？<span class="arrow">▼</span></div>
+    <div class="faq-a">
+      <b>先报价后付款。</b>你提交需求后，我评估复杂度给出具体报价。
+      你觉得合适再做，觉得贵了可以商量。<br>
+      参考价格：简单脚本¥50起，爬虫¥88起，毕设¥288起。
+      <a href="/pricing" style="color:#6366f1;">查看完整价格表 →</a>
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">📌 靠谱吗？会不会跑路？<span class="arrow">▼</span></div>
+    <div class="faq-a">
+      我理解你的担心。可以这样保障：<br>
+      - 可以先付一部分定金，验收后付尾款<br>
+      - 小项目可以验收后再付款<br>
+      - 长期合作客户有优先权<br>
+      - 有任何问题直接QQ/微信沟通，不会找不到人
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">📌 多久能做好？<span class="arrow">▼</span></div>
+    <div class="faq-a">
+      - 简单脚本/自动化：<b>几小时 ~ 1天</b><br>
+      - 爬虫/数据分析：<b>1~3天</b><br>
+      - 毕业设计：<b>7~14天</b><br>
+      - 建模竞赛：<b>竞赛周期内（2~4天）</b><br>
+      <br>具体时间取决于需求复杂度，报价时一并告知。
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">📌 我不会看代码，能直接用吗？<span class="arrow">▼</span></div>
+    <div class="faq-a">
+      可以。我会提供：<br>
+      - <b>完整的可运行代码</b> — 你只需要双击运行<br>
+      - <b>操作说明</b> — 怎么安装运行、怎么使用<br>
+      - <b>详细注释</b> — 代码有中文注释，方便理解<br>
+      - 如果是Web项目，直接部署好发你链接<br>
+      - 如果是脚本，打包成exe（Windows可直接双击运行）
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">📌 能保证过查重吗？<span class="arrow">▼</span></div>
+    <div class="faq-a">
+      代码部分：交付出的是<b>原创代码</b>，不是网上复制粘贴的。<br>
+      论文部分：提供辅导/修改，不代写全文。<br>
+      ⚠️ 无法100%承诺查重通过（任何代做都不敢），但会尽量保证原创性。
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">📌 做完后还能修改吗？<span class="arrow">▼</span></div>
+    <div class="faq-a">
+      交付出后<b>3天内免费小修</b>（bug修复、需求小调整）。<br>
+      大范围修改需要额外收费（按工作量评估）。<br>
+      <br>建议在开始前把需求说清楚，避免后期大改。
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">📌 怎么联系你？<span class="arrow">▼</span></div>
+    <div class="faq-a">
+      最直接的方式：<br>
+      - <b>在网站提交需求</b> → 我会通过你留的联系方式联系你<br>
+      - 提交后30分钟内回复<br>
+      - 全程QQ/微信沟通
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">📌 你接什么类型的需求？<span class="arrow">▼</span></div>
+    <div class="faq-a">
+      主要接：<br>
+      ✅ Python编程（爬虫、数据分析、自动化、Web）<br>
+      ✅ 数学建模（国赛/美赛/华为杯/作业）<br>
+      ✅ 毕业设计（Python方向完整项目）<br>
+      ✅ 算法实现（机器学习、深度学习、推荐系统）<br>
+      ❌ 不做：违法内容、游戏外挂、破解
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">🎁 有什么优惠？现在下单划算吗？<span class="arrow">▼</span></div>
+    <div class="faq-a">
+      <b>有！而且限量的！</b><br><br>
+      🔥 <b>新客85折</b> — 首单随便用，码: <code>WELCOME10</code>（剩97张）<br>
+      🎓 <b>毕业季立减¥80</b> — 毕设订单专用，码: <code>BIYE50</code>（剩45张）<br>
+      ☀️ <b>全场立减¥50</b> — 暑期特惠，码: <code>SHUJIA30</code>（剩192张）<br>
+      🎁 <b>毕设+AIGC降重套餐</b> — 一次性搞定，码: <code>AIGCFREE</code>（立减¥100）<br>
+      ⭐ <b>老客7折</b> — 回头客专属，码: <code>LAOKE30</code><br><br>
+      <b>怎么用？</b>提交需求时在备注里写优惠码，或直接跟我说。<br>
+      ⚠️ 每张优惠券都有数量限制，用完了就没了！
+    </div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">🎁 下单有什么赠品吗？<span class="arrow">▼</span></div>
+    <div class="faq-a">
+      <b>有的。</b>现在下单毕业设计或论文辅导，<b>免费送AIGC降重</b>！<br>
+      - 检测论文AIGC率（知网标准）<br>
+      - 人工降重到15%以下<br>
+      - 保持论文质量和学术性<br>
+      <br>高校2025年起普遍查AIGC率，免费送这个相当于帮你省¥100~300。
+    </div>
+  </div>
+
+  <div style="text-align:center;margin:30px 0;padding:28px;background:linear-gradient(135deg,#6366f1,#8b5cf6,#a855f7);border-radius:16px;">
+    <p style="color:rgba(255,255,255,0.9);font-size:15px;margin-bottom:12px;">还有问题？直接提交需求，我亲自回复你</p>
+    <a href="/order" style="display:inline-block;padding:12px 36px;background:white;color:#6366f1;text-decoration:none;border-radius:50px;font-size:16px;font-weight:600;">📝 提交需求</a>
+  </div>
+</div>
+
+
+
+<script>
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      q.parentElement.classList.toggle('open');
+    });
+  });
+</script>
+{% endblock %}

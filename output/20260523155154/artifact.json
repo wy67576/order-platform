@@ -1,0 +1,20 @@
+{
+  "order_id": "20260523155154",
+  "name": "Python编程: 写一个斐波那契数列计算器，支持命令行输入n，输出第n项",
+  "description": "写一个斐波那契数列计算器，支持命令行输入n，输出第n项",
+  "status": "completed",
+  "builder_output": {
+    "code_file": "deliverable.py",
+    "summary": "使用O(n)迭代算法实现的斐波那契数列计算器，支持命令行参数输入n，输出第n项。包含输入验证、大数支持、完整docstring和类型注解。"
+  },
+  "review_result": {
+    "score": "7.5/10",
+    "summary": "算法正确性优秀，代码风格良好，输入验证基本完善。主要建议：添加上界检查、错误输出改到stderr、修复fibonacci(0)返回值。",
+    "recommendations": [
+      "添加上界检查（n ≤ 1000）",
+      "错误信息输出到 stderr",
+      "修复 fibonacci(0) 返回值为 0（标准定义）"
+    ]
+  },
+  "completed_at": "2026-05-23T15:52:00+08:00"
+}

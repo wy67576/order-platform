@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}成功案例 - 码上帮 编程代做{% endblock %}
+{% block body %}
+
+
+<div class="page-header">
+  <h1>✅ 成功案例</h1>
+  <p>部分已完成项目展示（可公开）</p>
+</div>
+
+<div class="container">
+  <style>
+    .case-card { background: white; border-radius: 14px; padding: 24px; margin-bottom: 16px; border: 1px solid #e8ecf1; transition: box-shadow 0.15s; }
+    .case-card:hover { box-shadow: 0 4px 20px rgba(99,102,241,0.08); }
+    .case-type { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; margin-bottom: 10px; }
+    .type-auto { background: #e0f2fe; color: #0369a1; }
+    .type-model { background: #ede9fe; color: #7c3aed; }
+    .type-biyesheji { background: #fef3c7; color: #d97706; }
+    .case-card h3 { font-size: 17px; margin-bottom: 6px; color: #1a1a2e; }
+    .case-meta { font-size: 13px; color: #9ca3af; margin-bottom: 10px; }
+    .case-desc { font-size: 14px; color: #6b7280; line-height: 1.7; margin-bottom: 12px; }
+    .case-result { padding: 12px 16px; background: #f0fdf4; border-radius: 8px; font-size: 14px; color: #16a34a; }
+  </style>
+
+  <div class="case-card">
+    <span class="case-type type-auto">⚙️ 自动化</span>
+    <h3>淘宝商品评论批量采集工具</h3>
+    <div class="case-meta">2026年5月 · Python爬虫 · 2天交付</div>
+    <div class="case-desc">
+      客户需要采集某品类1000+商品的评论数据用于竞品分析。
+      实现：多线程爬虫 + 反反爬策略 + 数据清洗 + Excel导出。
+      自动绕过反爬、支持断点续采、按需导出字段。
+    </div>
+    <div class="case-result">✅ 采集5,200条评论 · 客户评价"非常好用"</div>
+  </div>
+
+  <div class="case-card">
+    <span class="case-type type-model">🏆 数学建模</span>
+    <h3>全国大学生数学建模竞赛 — B题辅导</h3>
+    <div class="case-meta">2025年9月 · 国赛 · 3天交付</div>
+    <div class="case-desc">
+      客户在国赛B题遇到瓶颈，需要解题思路 + 完整代码。
+      提供：问题分析 → 模型选择 → Python代码实现 → 结果可视化。
+    </div>
+    <div class="case-result">✅ 客户获省二等奖</div>
+  </div>
+
+  <div class="case-card">
+    <span class="case-type type-biyesheji">🎓 毕业设计</span>
+    <h3>基于Python的电商数据分析系统</h3>
+    <div class="case-meta">2026年4月 · 毕业设计 · 7天交付</div>
+    <div class="case-desc">
+      计算机专业毕业设计：爬取电商平台数据 → 数据清洗/存储 →
+      数据可视化看板 → 基础销量预测模型。
+      包含完整源码、数据库设计、论文技术部分辅导。
+    </div>
+    <div class="case-result">✅ 一次性通过答辩 · 成绩优秀</div>
+  </div>
+
+  <div class="case-card">
+    <span class="case-type type-auto">⚙️ 自动化</span>
+    <h3>财务月报自动生成脚本</h3>
+    <div class="case-meta">2026年3月 · Excel自动化 · 1天交付</div>
+    <div class="case-desc">
+      某公司财务每月需要手动从5个Excel汇总数据生成月报。
+      实现：自动读取原始数据 → 合并/计算/图表 → 输出PDF报告。
+    </div>
+    <div class="case-result">✅ 每月节约8小时人工 · 误差降到0%</div>
+  </div>
+
+  <div class="case-card">
+    <span class="case-type type-model">🏆 数学建模</span>
+    <h3>美赛MCM/ICM — C题数据建模</h3>
+    <div class="case-meta">2026年2月 · 美赛 · 4天交付</div>
+    <div class="case-desc">
+      客户团队需要美赛C题（大数据方向）的建模辅导。
+      提供：数据预处理 → 特征工程 → 模型训练 → 全英文论文修改。
+    </div>
+    <div class="case-result">✅ 客户获Meritorious Winner（一等奖）</div>
+  </div>
+
+  <div class="case-card">
+    <span class="case-type type-biyesheji">🎓 毕业设计</span>
+    <h3>基于深度学习的图像分类系统</h3>
+    <div class="case-meta">2025年12月 · 毕业设计 · 10天交付</div>
+    <div class="case-desc">
+      使用CNN（ResNet50）实现图片分类Web应用。
+      包含：数据集构建 → 模型训练调优 → Flask部署 → 前端展示。
+      完整项目代码+论文+答辩PPT。
+    </div>
+    <div class="case-result">✅ 顺利毕业 · 指导老师评价"工作量很足"</div>
+  </div>
+
+  <div style="text-align:center;color:#9ca3af;font-size:14px;padding:24px 0;">
+    💡 以上为部分可公开案例。因隐私保护，隐去客户具体信息和项目完整产出。
+  </div>
+
+  <div style="text-align:center;margin:30px 0;">
+    <a href="/order" class="btn btn-a" style="display:inline-block;padding:14px 48px;border-radius:12px;font-size:17px;font-weight:600;text-decoration:none;color:white;background:#6366f1;">📝 提交你的需求 · 下一个案例就是你</a>
+  </div>
+</div>
+
+
+{% endblock %}

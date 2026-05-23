@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}咨询 #{{ consult.id }} - 码上帮{% endblock %}
+{% block body %}
+<div class="site-header">
+  <div class="header-inner">
+    <a href="/" class="logo">码上<span>帮</span></a>
+    <nav class="nav">
+      <a href="/">🏠 首页</a>
+      <a href="/consult" class="btn-order">💬 咨询</a>
+      <a href="/order">📝 下单</a>
+    </nav>
+  </div>
+</div>
+
+<div class="container" style="max-width:680px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px;">
+    <h1 style="font-size:22px;color:#1a1a2e;margin:0;">💬 咨询洽谈</h1>
+    <span style="font-size:12px;color:#9ca3af;">#{{ consult.id }}</span>
+  </div>
+
+  {% if consult.order_id %}
+  <div style="background:#f0f4ff;border-radius:8px;padding:8px 14px;font-size:13px;color:#4a4a6a;margin-bottom:16px;">
+    📎 关联订单：<a href="/order" style="color:#6366f1;text-decoration:none;">#{{ consult.order_id }}</a>
+  </div>
+  {% endif %}
+
+  <!-- 消息列表 -->
+  <div class="chat-box" id="chatBox">
+    {% for msg in consult.messages %}
+    <div class="msg {% if msg.role == 'agent' %}msg-agent{% else %}msg-customer{% endif %}">
+      <div class="msg-header">
+        {% if msg.role == 'agent' %}
+          🤖 AI助手
+        {% else %}
+          👤 {{ consult.name or '客户' }}
+        {% endif %}
+      </div>
+      <div class="msg-body">{{ msg.content }}</div>
+      <div class="msg-time">{{ msg.created_at }}</div>
+    </div>
+    {% endfor %}
+
+    {% if consult.status == 'open' and consult.messages|last and consult.messages|last.role == 'customer' %}
+    <div class="typing-indicator">
+      <span class="typing-dot"></span>
+      <span class="typing-dot"></span>
+      <span class="typing-dot"></span>
+      <span style="margin-left:8px;font-size:13px;color:#9ca3af;">AI正在回复...</span>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- 输入框 -->
+  <div class="reply-box">
+    <textarea id="replyInput" placeholder="继续提问...（AI会在几分钟内回复）"
+      style="width:100%;padding:14px 16px;border:2px solid #e0e0e0;border-radius:12px;font-size:15px;font-family:inherit;min-height:80px;resize:vertical;"></textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
+      <span style="font-size:12px;color:#9ca3af;">⏱ AI 30分钟内回复 · 不满意可以继续谈</span>
+      <button onclick="sendReply()" style="padding:12px 36px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;border:none;border-radius:50px;font-size:16px;font-weight:600;cursor:pointer;">
+        💬 发送
+      </button>
+    </div>
+    <div id="replyError" style="display:none;margin-top:8px;font-size:13px;color:#dc2626;"></div>
+  </div>
+
+  <div style="text-align:center;margin:20px 0;">
+    <a href="/consult?contact={{ consult.contact | urlencode }}" style="color:#9ca3af;text-decoration:none;font-size:13px;">← 查看所有咨询</a>
+    <span style="margin:0 8px;color:#e0e0e0;">|</span>
+    <a href="/order" style="color:#6366f1;text-decoration:none;font-size:13px;">📝 直接下单</a>
+  </div>
+</div>
+
+<div class="site-footer">
+  <a href="/">码上帮</a> · AI助手在线洽谈
+</div>
+
+<style>
+.chat-box { background:white; border-radius:16px; padding:24px; border:1px solid #e8ecf1; min-height:300px; max-height:500px; overflow-y:auto; margin-bottom:16px; }
+.msg { margin-bottom:16px; }
+.msg-customer { padding-right:40px; }
+.msg-agent { padding-left:40px; }
+.msg-header { font-size:12px; font-weight:600; color:#9ca3af; margin-bottom:4px; }
+.msg-customer .msg-header { color:#6366f1; }
+.msg-body { background:#f8f9fa; border-radius:12px; padding:12px 16px; font-size:14px; line-height:1.7; color:#333; white-space:pre-wrap; }
+.msg-agent .msg-body { background:#f0f4ff; border:1px solid #e0e0ff; }
+.msg-customer .msg-body { background:#f3f4f6; }
+.msg-time { font-size:11px; color:#d1d5db; margin-top:4px; }
+
+.typing-indicator { padding:12px 16px; background:#f0f4ff; border-radius:12px; display:inline-flex; align-items:center; }
+.typing-dot { width:8px; height:8px; border-radius:50%; background:#6366f1; margin:0 2px; animation: typingBounce 1.4s infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce { 0%,60%,100% { transform:translateY(0); } 30% { transform:translateY(-8px); } }
+
+.reply-box { background:white; border-radius:16px; padding:20px; border:1px solid #e8ecf1; }
+</style>
+
+<script>
+const consultId = '{{ consult.id }}';
+let pollInterval = null;
+
+function sendReply() {
+  const input = document.getElementById('replyInput');
+  const msg = input.value.trim();
+  const error = document.getElementById('replyError');
+  if (!msg) { error.textContent = '请输入消息'; error.style.display = 'block'; return; }
+  error.style.display = 'none';
+  
+  const btn = document.querySelector('.reply-box button');
+  btn.disabled = true;
+  btn.textContent = '⏳ 发送中...';
+
+  fetch('/api/consult/submit', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({consult_id: consultId, message: msg})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      input.value = '';
+      btn.textContent = '✅ 已发送';
+      setTimeout(() => { btn.textContent = '💬 发送'; btn.disabled = false; }, 1500);
+      // Reload to show new message + typing indicator
+      setTimeout(() => location.reload(), 500);
+    } else {
+      error.textContent = data.error || '发送失败';
+      error.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = '💬 发送';
+    }
+  })
+  .catch(() => {
+    error.textContent = '网络错误，请重试';
+    error.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = '💬 发送';
+  });
+}
+
+// 自动轮询新回复（客户打开页面后自动检查AI是否回了）
+{% if consult.status == 'open' %}
+function pollUpdates() {
+  fetch('/api/consult/search', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({contact: '{{ consult.contact }}'})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.consults) {
+      const updated = data.consults.find(c => c.id === consultId);
+      if (updated && updated.messages.length > {{ consult.messages|length }}) {
+        // New message detected, refresh
+        location.reload();
+      }
+    }
+  })
+  .catch(() => {}); // silent fail
+}
+pollInterval = setInterval(pollUpdates, 10000); // 每10秒检查
+{% endif %}
+
+// 停止轮询离开页面时
+window.addEventListener('beforeunload', function() {
+  if (pollInterval) clearInterval(pollInterval);
+});
+</script>
+{% endblock %}

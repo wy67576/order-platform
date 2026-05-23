@@ -1,0 +1,12 @@
+{
+  "title": "Python爬虫实战：一键采集淘宝商品数据（附完整代码）",
+  "tags": [
+    "Python",
+    "爬虫",
+    "数据分析",
+    "实战"
+  ],
+  "content": "# Python爬虫实战：一键采集淘宝商品数据\n\n做数据分析最头疼的就是**没数据**。今天就教大家用Python写一个爬虫，自动采集淘宝商品信息。\n\n## 需要用到的库\n\n```python\nimport requests\nimport pandas as pd\nfrom bs4 import BeautifulSoup\nimport time\nimport random\n```\n\n## 核心代码\n\n```python\ndef fetch_taobao_data(keyword, pages=5):\n    \"\"\"采集淘宝商品数据\"\"\"\n    all_data = []\n    headers = {\n        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'\n    }\n    \n    for page in range(1, pages + 1):\n        url = f'https://s.taobao.com/search?q={keyword}&s={page * 44}'\n        resp = requests.get(url, headers=headers, timeout=10)\n        # 解析数据...\n        time.sleep(random.uniform(1, 3))  # 礼貌延迟\n    \n    return all_data\n```\n\n## 数据处理\n\n采集到的数据可以用 pandas 做清洗和分析：\n\n```python\ndf = pd.DataFrame(data)\ndf['price'] = df['price'].astype(float)\nprint(f\"平均价格: {df['price'].mean():.2f}元\")\nprint(f\"销量最高: {df.loc[df['sales'].idxmax(), 'title']}\")\n```\n\n## 注意事项\n\n1. 请遵守网站的 robots.txt\n2. 控制请求频率，不要给服务器造成压力\n3. 采集的数据仅用于个人学习分析\n\n---\n\n💡 **需要爬虫代做或数据分析？** 联系QQ，专业Python工程师帮你搞定！\n",
+  "created_at": "2026-05-17 09:00:55",
+  "read_time": "3分钟"
+}

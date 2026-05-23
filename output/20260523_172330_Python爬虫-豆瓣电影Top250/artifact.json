@@ -1,0 +1,11 @@
+{
+  "id": "20260523_172330_Python爬虫-豆瓣电影Top250",
+  "name": "Python爬虫-豆瓣电影Top250",
+  "description": "帮我写一个Python爬虫,抓取豆瓣电影Top250,输出到CSV文件",
+  "order_id": "20260523171519",
+  "status": "delivered_with_issues",
+  "created_at": "20260523_172330",
+  "quote": null,
+  "builder_output": "See deliverable.py",
+  "review_result": "Same code as order 20260523171454 (duplicate)"
+}

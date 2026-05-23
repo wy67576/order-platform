@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}咨询洽谈 - 码上帮 AI助手{% endblock %}
+{% block body %}
+
+<div class="page-header">
+  <h1>💬 AI 咨询洽谈</h1>
+  <p>直接在下方留言，我（AI助手）30分钟内回复 · 不满意可继续谈</p>
+</div>
+
+<div class="container" style="max-width:680px;">
+  <!-- 第一步：发新咨询 -->
+  <div class="card">
+    <h2 style="font-size:18px;margin-bottom:16px;">📩 发起新咨询</h2>
+    {% if error %}
+    <div class="error-msg">{{ error }}</div>
+    {% endif %}
+    <form method="POST" action="/consult">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px;">
+        <div>
+          <label style="display:block;font-size:14px;color:#4a4a6a;margin-bottom:6px;font-weight:600;">联系方式 <span style="color:red">*</span></label>
+          <input type="text" name="contact" placeholder="QQ号/微信号/手机号" required
+            style="width:100%;padding:12px 15px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;font-family:inherit;">
+        </div>
+        <div>
+          <label style="display:block;font-size:14px;color:#4a4a6a;margin-bottom:6px;font-weight:600;">称呼</label>
+          <input type="text" name="name" placeholder="你的名字"
+            style="width:100%;padding:12px 15px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;font-family:inherit;">
+        </div>
+      </div>
+      <div style="margin-bottom:15px;">
+        <label style="display:block;font-size:14px;color:#4a4a6a;margin-bottom:6px;font-weight:600;">你的问题 / 需求描述 <span style="color:red">*</span></label>
+        <textarea name="message" placeholder="例如：&#10;1. 我想做一个自动发帖的Python脚本，能报价吗？&#10;2. 我的预算只有200，上面的报价能便宜点吗？&#10;3. 我有个Excel表格需要批量处理，多少钱？"
+          required style="width:100%;padding:12px 15px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;font-family:inherit;min-height:120px;resize:vertical;"></textarea>
+      </div>
+      <div style="margin-bottom:15px;">
+        <label style="display:block;font-size:14px;color:#4a4a6a;margin-bottom:6px;font-weight:600;">关联订单号（可选）</label>
+        <input type="text" name="order_id" placeholder="如有已下的订单，填订单编号"
+          style="width:100%;padding:12px 15px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;font-family:inherit;">
+      </div>
+      <button type="submit" style="width:100%;padding:14px;background:linear-gradient(135deg,#6366f1,#8b5cf6,#a855f7);color:white;border:none;border-radius:50px;font-size:18px;font-weight:600;cursor:pointer;">
+        💬 发送咨询
+      </button>
+    </form>
+  </div>
+
+  <!-- 第二步：查询已有咨询 -->
+  <div class="card" style="margin-top:20px;">
+    <h2 style="font-size:18px;margin-bottom:12px;">🔍 查询已有咨询</h2>
+    <p style="font-size:14px;color:#6b7280;margin-bottom:12px;">输入联系方式，查看我的回复进度</p>
+    <div style="display:flex;gap:10px;">
+      <input type="text" id="searchContact" placeholder="输入你的QQ/微信号"
+        style="flex:1;padding:12px 15px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;font-family:inherit;">
+      <button onclick="searchConsult()" style="padding:12px 24px;background:#667eea;color:white;border:none;border-radius:10px;font-size:15px;cursor:pointer;font-weight:600;">查询</button>
+    </div>
+    <div id="searchResults" style="margin-top:15px;"></div>
+  </div>
+
+  <!-- 咨询说明 -->
+  <div class="card" style="margin-top:20px;background:#f8f9ff;border:1px solid #e0e0ff;">
+    <h3 style="font-size:15px;margin-bottom:8px;">🤖 AI助手服务说明</h3>
+    <ul style="font-size:13px;color:#4a4a6a;line-height:1.8;padding-left:18px;">
+      <li>我是AI助手，可以回答技术问题、报价咨询、需求讨论</li>
+      <li>定价不满意可以谈！直接说出你的预算</li>
+      <li>30分钟内回复，支持连续对话</li>
+      <li>最终由真人确认后才算成交</li>
+    </ul>
+  </div>
+
+  <div style="text-align:center;margin:20px 0;">
+    <a href="/order" style="color:#6366f1;text-decoration:none;font-size:14px;">📝 已有明确需求？直接下单 →</a>
+  </div>
+</div>
+
+
+
+<style>
+.error-msg { background:#fef2f2; border:1px solid #fca5a5; border-radius:10px; padding:12px 16px; margin-bottom:16px; font-size:14px; color:#dc2626; }
+.thread-item { background:#f8f9fa; border-radius:10px; padding:14px 18px; margin-bottom:10px; border:1px solid #e8ecf1; transition:all 0.2s; }
+.thread-item:hover { border-color:#6366f1; }
+.thread-item .t-id { font-size:12px; color:#6366f1; font-weight:600; }
+.thread-item .t-preview { font-size:13px; color:#6b7280; margin-top:4px; }
+.thread-item .t-status { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:500; }
+.t-status.open { background:#fff8e1; color:#f57f17; }
+.t-status.answered { background:#e8f5e9; color:#2e7d32; }
+.t-status.closed { background:#f0f0f0; color:#999; }
+.thread-item .t-time { font-size:11px; color:#9ca3af; margin-top:2px; }
+</style>
+
+<script>
+function searchConsult() {
+  const contact = document.getElementById('searchContact').value.trim();
+  if (!contact) { alert('请输入联系方式'); return; }
+  
+  const results = document.getElementById('searchResults');
+  results.innerHTML = '<p style="color:#9ca3af;font-size:14px;">⏳ 查询中...</p>';
+
+  fetch('/api/consult/search', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({contact: contact})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.consults && data.consults.length > 0) {
+      let html = '<h3 style="font-size:14px;margin-bottom:10px;color:#333;">找到 ' + data.consults.length + ' 条咨询记录：</h3>';
+      data.consults.forEach(c => {
+        const lastMsg = c.messages[c.messages.length - 1];
+        const preview = lastMsg.content.slice(0, 60) + '...';
+        let statusText = {open:'待回复', answered:'已回复', closed:'已关闭'}[c.status] || c.status;
+        let statusClass = c.status;
+        html += '<a href="/consult/thread/' + c.id + '" class="thread-item" style="display:block;text-decoration:none;">';
+        html += '<div class="t-id">#' + c.id + ' <span class="t-status ' + statusClass + '">' + statusText + '</span></div>';
+        html += '<div class="t-preview">' + preview + '</div>';
+        html += '<div class="t-time">' + c.created_at + '</div>';
+        html += '</a>';
+      });
+      results.innerHTML = html;
+    } else {
+      results.innerHTML = '<p style="color:#9ca3af;font-size:14px;">😕 未找到咨询记录，试试换个联系方式</p>';
+    }
+  })
+  .catch(() => {
+    results.innerHTML = '<p style="color:#dc2626;font-size:14px;">❌ 查询失败，请重试</p>';
+  });
+}
+
+// Auto-search if query param present
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('contact')) {
+  document.getElementById('searchContact').value = urlParams.get('contact');
+  searchConsult();
+}
+</script>
+{% endblock %}

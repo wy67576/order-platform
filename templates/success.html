@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}提交成功 - 码上帮{% endblock %}
+{% block body %}
+<style>
+  .success-icon { font-size: 48px; text-align: center; margin-bottom: 8px; }
+  .success-card { background: white; border-radius: 16px; padding: 32px 24px; max-width: 640px; margin: 16px auto; border: 1px solid #e8ecf1; }
+  .order-info { background: #f8f9ff; border-radius: 12px; padding: 16px; margin: 16px 0; font-size: 14px; }
+  .order-info .label { color: #9ca3af; }
+  .quote-box { background: linear-gradient(135deg, #f5f3ff, #ede9fe); border-radius: 14px; padding: 20px; margin: 16px 0; border: 2px solid #ddd6fe; }
+  .quote-title { font-size: 17px; font-weight: 700; color: #6366f1; margin-bottom: 12px; }
+  .quote-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 14px; border-bottom: 1px dashed #e0dfff; }
+  .quote-row:last-child { border-bottom: none; }
+  .quote-total { display: flex; justify-content: space-between; padding: 8px 0 0; font-size: 16px; font-weight: 700; color: #ff4d4f; border-top: 2px solid #6366f1; margin-top: 4px; }
+  .pay-step { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 14px; padding: 20px; margin: 16px 0; }
+  .pay-step h3 { font-size: 16px; font-weight: 700; color: #92400e; margin-bottom: 10px; text-align: center; }
+  .pay-qr-grid { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .pay-qr-item { text-align: center; }
+  .pay-qr-item img { width: 160px; height: 160px; border-radius: 12px; border: 2px solid #e8ecf1; }
+  .pay-qr-item p { margin-top: 6px; font-size: 12px; color: #92400e; font-weight: 500; }
+  .pay-amount-box { margin: 12px 0; text-align: center; }
+  .pay-amount-box input { width: 160px; padding: 10px 16px; border: 2px solid #f59e0b; border-radius: 10px; font-size: 18px; text-align: center; font-weight: 600; }
+  .btn-pay-confirm { display: inline-block; padding: 14px 40px; background: #16a34a; color: white; border: none; border-radius: 50px; font-size: 16px; font-weight: 600; cursor: pointer; width: 100%; max-width: 300px; }
+  .btn-pay-confirm:disabled { background: #9ca3af; cursor: not-allowed; }
+  .btn-pay-confirm:hover:not(:disabled) { background: #15803d; }
+  .status-box { border-radius: 12px; padding: 14px 18px; margin: 16px 0; font-size: 14px; text-align: center; }
+  .status-paid { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+  .status-waiting { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+  .status-working { background: #f0f4ff; border: 1px solid #c7d2fe; color: #4338ca; }
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 24px; border-radius: 50px; font-size: 14px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; }
+  .toast.show { opacity: 1; }
+  @media (max-width: 500px) {
+    .success-card { padding: 20px 16px; }
+    .pay-qr-item img { width: 130px; height: 130px; }
+    .quote-box { padding: 16px; }
+  }
+</style>
+
+<div class="container" style="max-width:640px;">
+  <div class="success-card">
+    <div class="success-icon">✅</div>
+    <h1 style="text-align:center;font-size:22px;margin-bottom:4px;color:#1a1a2e;">需求已提交！</h1>
+    <p style="text-align:center;color:#6b7280;font-size:14px;margin-bottom:4px;">先付款，后开工 · 你付了款我才开工，绝不白做</p>
+    <p style="text-align:center;color:#9ca3af;font-size:12px;">订单编号：{{ order.id }}</p>
+
+    <div class="order-info">
+      <div><span class="label">需求类型：</span>{{ order.type }}</div>
+      <div><span class="label">需求描述：</span>{{ order.description }}</div>
+      <div><span class="label">联系方式：</span>{{ order.contact }}</div>
+    </div>
+
+    {% if quote %}
+    <div class="quote-box" id="quoteBox">
+      <div class="quote-title">📋 报价单</div>
+      <div class="quote-row"><span>复杂度</span><span>{{ quote.quote_json.analysis.complexity_name }}</span></div>
+      <div class="quote-row"><span>预估工时</span><span>{{ quote.quote_json.analysis.estimated_hours }} 小时</span></div>
+      {% for item in quote['quote_json']['quote']['items'] %}
+      <div class="quote-row"><span>{{ item.name }}</span><span>¥{{ item.price }}</span></div>
+      {% endfor %}
+      <div class="quote-total"><span>💰 总计</span><span>¥{{ quote.quote_json.quote.subtotal }}</span></div>
+    </div>
+    {% endif %}
+
+    <!-- ⚡ 支付区：先付钱再开工 -->
+    <div class="pay-step">
+      <h3>💳 扫码付款 · 即刻开工</h3>
+      <p style="text-align:center;font-size:13px;color:#92400e;margin-bottom:12px;">
+        扫下方二维码付款，填金额点确认，系统自动开工
+      </p>
+
+      <div class="pay-qr-grid">
+        <div class="pay-qr-item">
+          <img src="/static/wechat-pay.jpg" alt="微信收款码">
+          <p>📱 微信扫码</p>
+        </div>
+        <div class="pay-qr-item">
+          <img src="/static/alipay.jpg" alt="支付宝收款码">
+          <p>📱 支付宝扫码</p>
+        </div>
+      </div>
+
+      <div class="pay-amount-box">
+        <label style="display:block;font-size:13px;color:#92400e;margin-bottom:6px;">你转了多少钱？</label>
+        <div style="display:inline-flex;align-items:center;gap:6px;">
+          <span style="font-size:20px;font-weight:700;color:#f59e0b;">¥</span>
+          <input type="number" id="payAmount" min="1" step="1"
+                 placeholder="{% if quote %}{{ quote.quote_json.quote.subtotal }}{% else %}输入金额{% endif %}"
+                 value="{% if quote %}{{ quote.quote_json.quote.subtotal }}{% endif %}">
+        </div>
+        <p style="margin-top:4px;font-size:11px;color:#a16207;">
+          {% if quote %}报价 ¥{{ quote.quote_json.quote.subtotal }} · {% endif %}
+          可分多次付
+        </p>
+      </div>
+
+      <div style="text-align:center;margin-top:8px;">
+        <button id="btnConfirmPay" class="btn-pay-confirm" onclick="confirmPayment()">
+          💳 我已付款，确认开工
+        </button>
+        <p id="payConfirmed" style="display:none;margin-top:10px;font-size:15px;color:#16a34a;font-weight:600;"></p>
+        <p id="payError" style="display:none;margin-top:8px;font-size:13px;color:#dc2626;"></p>
+      </div>
+    </div>
+
+    <!-- 状态区 -->
+    <div id="statusArea">
+      <div class="status-box status-waiting" id="statusWaitPay">
+        ⏳ 等待付款 — 扫上方二维码付了款，点"我已付款"按钮
+      </div>
+      <div class="status-box status-waiting" id="statusPendingVerify" style="display:none;">
+        💳 <strong>付款已提交！</strong> 正在等待商家确认到账，确认后自动开工 🚀<br>
+        <span style="font-size:12px;color:#a16207;">（通常1小时内确认，你也可联系QQ提醒）</span>
+      </div>
+      <div class="status-box status-working" id="statusWorking" style="display:none;">
+        <span class="spin">⚙️</span> 商家已确认收款，正在处理中...
+      </div>
+      <div class="status-box status-paid" id="statusDone" style="display:none;">
+        ✅ 已完成！<br><a href="/output/{{ order.id }}/" style="color:#166534;" target="_blank">📂 查看产出</a>
+      </div>
+    </div>
+
+    <!-- 洽谈入口 -->
+    <div style="text-align:center;margin-top:12px;padding:12px;background:#f0f4ff;border-radius:10px;border:1px dashed #6366f1;">
+      <p style="font-size:13px;color:#4a4a6a;margin-bottom:6px;">💬 对报价不满意？想调整需求？</p>
+      <a href="/consult?order_id={{ order.id }}" style="display:inline-block;padding:8px 20px;background:#6366f1;color:white;border-radius:50px;font-size:13px;font-weight:500;text-decoration:none;">🤖 找AI助手谈</a>
+    </div>
+
+    <div style="text-align:center;margin-top:16px;">
+      <a href="/" style="color:#6366f1;text-decoration:none;font-size:13px;">🏠 返回首页</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<style>
+  .spin { display: inline-block; animation: spin 1s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+
+<script>
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+const orderId = '{{ order.id }}';
+
+function confirmPayment() {
+  const btn = document.getElementById('btnConfirmPay');
+  const confirmed = document.getElementById('payConfirmed');
+  const error = document.getElementById('payError');
+  const amountInput = document.getElementById('payAmount');
+  const amount = parseFloat(amountInput.value);
+  if (!amount || amount <= 0) { error.textContent = '请输入实际付款金额'; error.style.display = 'block'; return; }
+  btn.disabled = true;
+  btn.textContent = '⏳ 提交中...';
+  fetch('/api/order/' + orderId + '/confirm-payment', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({amount: amount})
+  })
+    .then(r => r.json())
+    .then(data => {
+      if (data.success) {
+        btn.style.display = 'none';
+        amountInput.disabled = true;
+        // 切换状态显示
+        document.getElementById('statusWaitPay').style.display = 'none';
+        document.getElementById('statusPendingVerify').style.display = 'block';
+        let msg = '✅ 已确认 ¥' + data.total_paid;
+        if (data.remaining > 0) {
+          msg += '，还差 ¥' + data.remaining + ' 即可付清 🚀';
+          confirmed.innerHTML = msg + '<br><button onclick="location.reload()" style="margin-top:8px;padding:8px 20px;background:#f59e0b;color:white;border:none;border-radius:50px;cursor:pointer;font-size:13px;">再付一笔</button>';
+        } else {
+          msg += '，全额付清！开工 🚀';
+          confirmed.innerHTML = msg;
+        }
+        confirmed.style.display = 'block';
+        showToast('✅ 确认成功，马上开工！');
+        // 开始轮询进度
+        setTimeout(checkStatus, 3000);
+      } else {
+        error.textContent = data.error || '提交失败，请重试';
+        error.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = '💳 我已付款，确认开工';
+      }
+    })
+    .catch(() => {
+      error.textContent = '网络错误，请重试';
+      error.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = '💳 我已付款，确认开工';
+    });
+}
+
+function checkStatus() {
+  fetch('/api/pipeline/status/' + orderId)
+    .then(r => r.json())
+    .then(data => {
+      const pendingVerify = document.getElementById('statusPendingVerify');
+      const working = document.getElementById('statusWorking');
+      const done = document.getElementById('statusDone');
+      if (data.status === 'completed' || data.status === 'completed_warnings') {
+        pendingVerify.style.display = 'none';
+        working.style.display = 'none';
+        done.style.display = 'block';
+        done.innerHTML = '✅ 已完成！<br><a href="/output/' + orderId + '/" style="color:#166534;" target="_blank">📂 查看产出</a>';
+      } else if (data.status === 'failed') {
+        working.style.display = 'block';
+        working.innerHTML = '❌ 处理出错，联系我解决';
+        pendingVerify.style.display = 'none';
+      } else if (data.status === 'pending' || data.status === 'processing') {
+        pendingVerify.style.display = 'none';
+        working.style.display = 'block';
+        setTimeout(checkStatus, 5000);
+      } else {
+        setTimeout(checkStatus, 5000);
+      }
+    })
+    .catch(() => setTimeout(checkStatus, 5000));
+}
+</script>
+{% endblock %}

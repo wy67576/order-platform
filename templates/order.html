@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}提交需求 - 码上帮 编程代做{% endblock %}
+{% block body %}
+
+<div class="page-header">
+  <h1>📝 提交需求</h1>
+  <p>码上帮 · 30分钟出报价 · 最快当天交付</p>
+</div>
+
+<div class="container" style="max-width:680px;">
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;background:#f8f9ff;border-radius:10px;padding:12px;font-size:13px;color:#4a4a6a;">
+      <div>⚙️ 自动化/Python代做: <strong style="color:#6366f1;">¥50~800</strong></div>
+      <div>🏆 数学建模竞赛辅导: <strong style="color:#6366f1;">¥90~800</strong></div>
+    </div>
+
+    <form method="POST" action="/order">
+      <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+      <div style="margin-bottom:18px;">
+        <label style="display:block;font-size:14px;color:#4a4a6a;margin-bottom:6px;font-weight:600;">需求类型 <span style="color:red">*</span></label>
+        <select name="type" required style="width:100%;padding:12px 15px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;font-family:inherit;">
+          <option value="">请选择...</option>
+          <optgroup label="⚙️ 企业自动化 · Python代做">
+            <option value="Python编程">💻 Python编程</option>
+            <option value="爬虫开发">🕷️ 爬虫开发</option>
+            <option value="数据分析">📈 数据分析</option>
+            <option value="自动化办公">⚡ 自动化办公</option>
+            <option value="Web开发">🌐 Web开发</option>
+            <option value="算法实现">🤖 算法实现</option>
+          </optgroup>
+          <optgroup label="🏆 数学建模 · 竞赛辅导">
+            <option value="数学建模">📊 数学建模</option>
+            <option value="论文辅导">📝 论文辅导</option>
+          </optgroup>
+          <optgroup label="🤖 论文AIGC降重">
+            <option value="AIGC降重">📄 AIGC降重</option>
+            <option value="查重降重">📋 查重+降重套餐</option>
+          </optgroup>
+          <optgroup label="🎓 毕业设计">
+            <option value="毕业设计-Python">🎓 Python毕设</option>
+          </optgroup>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom:18px;">
+        <label style="display:block;font-size:14px;color:#4a4a6a;margin-bottom:6px;font-weight:600;">需求描述 <span style="color:red">*</span></label>
+        <textarea name="description" placeholder="请详细描述你的需求，包括：&#10;1. 具体要做什么&#10;2. 用什么语言/工具&#10;3. 有什么参考资料&#10;4. 其他要求" required style="width:100%;padding:12px 15px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;font-family:inherit;min-height:120px;resize:vertical;"></textarea>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+        <div style="margin-bottom:18px;">
+          <label style="display:block;font-size:14px;color:#4a4a6a;margin-bottom:6px;font-weight:600;">预算（元）</label>
+          <input type="text" name="budget" placeholder="如: 200" value="面议" style="width:100%;padding:12px 15px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;font-family:inherit;">
+        </div>
+        <div style="margin-bottom:18px;">
+          <label style="display:block;font-size:14px;color:#4a4a6a;margin-bottom:6px;font-weight:600;">截止时间</label>
+          <input type="text" name="deadline" placeholder="如: 3天" value="协商" style="width:100%;padding:12px 15px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;font-family:inherit;">
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+        <div style="margin-bottom:18px;">
+          <label style="display:block;font-size:14px;color:#4a4a6a;margin-bottom:6px;font-weight:600;">联系方式 <span style="color:red">*</span></label>
+          <input type="text" name="contact" placeholder="QQ号/微信号/手机号" required style="width:100%;padding:12px 15px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;font-family:inherit;">
+        </div>
+        <div style="margin-bottom:18px;">
+          <label style="display:block;font-size:14px;color:#4a4a6a;margin-bottom:6px;font-weight:600;">称呼</label>
+          <input type="text" name="name" placeholder="你的名字或昵称" style="width:100%;padding:12px 15px;border:2px solid #e0e0e0;border-radius:10px;font-size:15px;font-family:inherit;">
+        </div>
+      </div>
+
+      <button type="submit" style="width:100%;padding:14px;background:linear-gradient(135deg,#6366f1,#8b5cf6,#a855f7);color:white;border:none;border-radius:50px;font-size:18px;font-weight:600;cursor:pointer;">🚀 提交需求 · 等待报价</button>
+    </form>
+  </div>
+
+  <!-- 付款方式 -->
+  <div class="card" style="margin-top:20px;">
+    <h3 style="font-size:18px;margin-bottom:12px;">💳 付款方式</h3>
+    <p style="font-size:14px;color:#4a4a6a;margin-bottom:12px;line-height:1.7;">
+      <b>流程：</b>提交需求 → 我评估报价（30分钟内）→ 你确认 → 付款 → 我开工
+    </p>
+    <p style="font-size:14px;color:#4a4a6a;margin-bottom:12px;">
+      支持 <b>微信支付</b> 和 <b>支付宝</b>，付款后截图发我即可。
+    </p>
+    <div style="text-align:center;">
+      <img src="/static/wechat-pay.jpg" style="width:200px;height:200px;border-radius:12px;border:2px solid #e8ecf1;" alt="微信收款码">
+      <p style="margin-top:6px;font-size:12px;color:#9ca3af;">微信扫码付款</p>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin:20px 0;">
+    <a href="/" style="color:#6366f1;text-decoration:none;font-size:14px;">← 返回首页</a>
+  </div>
+</div>
+
+
+{% endblock %}

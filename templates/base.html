@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{% block title %}码上帮 - 专业编程代做{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<div class="site-header">
+  <div class="header-inner">
+    <a href="/" class="logo">码上<span>帮</span></a>
+    <button class="hamburger" onclick="toggleNav()" aria-label="菜单">☰</button>
+    <nav class="nav" id="mainNav">
+      <a href="/">🏠 首页</a>
+      <a href="/pricing">💰 价格</a>
+      <a href="/cases">✅ 案例</a>
+      <a href="/faq">❓ FAQ</a>
+      <a href="/order" class="btn-order">📝 下单</a>
+    </nav>
+  </div>
+</div>
+
+{% block body %}{% endblock %}
+
+<div class="site-footer">
+  <a href="/">码上帮</a> · 先报价后付款 · Python编程代做 · 数学建模 · 毕业设计
+</div>
+
+<script>
+function toggleNav() {
+  document.getElementById('mainNav').classList.toggle('open');
+}
+// 点击导航链接后自动关闭菜单
+document.addEventListener('DOMContentLoaded', function() {
+  var nav = document.getElementById('mainNav');
+  nav.querySelectorAll('a').forEach(function(link) {
+    link.addEventListener('click', function() {
+      nav.classList.remove('open');
+    });
+  });
+});
+</script>
+</body>
+</html>

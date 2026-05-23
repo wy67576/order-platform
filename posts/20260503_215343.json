@@ -1,0 +1,12 @@
+{
+  "title": "Python自动化办公：10行代码批量处理Excel文件",
+  "tags": [
+    "Python",
+    "自动化",
+    "办公",
+    "Excel"
+  ],
+  "content": "# Python自动化办公：10行代码批量处理Excel文件\n\n每天手动处理Excel文件太累了？用Python一键搞定！\n\n## 场景：合并100个Excel文件\n\n```python\nimport pandas as pd\nimport glob\n\n# 找到所有Excel文件\nfiles = glob.glob('data/*.xlsx')\n\n# 读取并合并\ndfs = [pd.read_excel(f) for f in files]\nresult = pd.concat(dfs, ignore_index=True)\n\n# 保存结果\nresult.to_excel('合并结果.xlsx', index=False)\n```\n\n就这5行代码，100个Excel文件秒合并！\n\n## 更多自动化场景\n\n| 场景 | 代码量 | 省时 |\n|------|--------|------|\n| 批量修改文件名 | 3行 | 90% |\n| 批量发送邮件 | 10行 | 95% |\n| 自动生成报表 | 20行 | 99% |\n| 数据清洗 | 15行 | 85% |\n\n---\n\n💡 **需要定制自动化脚本？** 联系QQ，价格50元起，快速交付！\n",
+  "created_at": "2026-05-03 21:53:43",
+  "read_time": "1分钟"
+}

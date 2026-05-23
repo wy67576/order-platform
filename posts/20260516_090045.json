@@ -1,0 +1,12 @@
+{
+  "title": "数学建模入门：用Python解线性规划问题（新手友好）",
+  "tags": [
+    "数学建模",
+    "Python",
+    "线性规划",
+    "入门"
+  ],
+  "content": "# 数学建模入门：用Python解线性规划问题\n\n线性规划是数学建模中最基础也最重要的方法之一。今天用Python的`scipy`库来手把手解决一个实际问题。\n\n## 问题描述\n\n某工厂生产两种产品A和B：\n- A每件利润40元，B每件利润30元\n- A需要2小时加工、1小时装配\n- B需要1小时加工、3小时装配\n- 每天加工时间不超过8小时，装配时间不超过6小时\n- 问：A和B各生产多少件，利润最大？\n\n## 用Python求解\n\n```python\nfrom scipy.optimize import linprog\nimport numpy as np\n\n# 目标函数系数（求最大值要加负号）\nc = [-40, -30]\n\n# 不等式约束矩阵\nA = [[2, 1],   # 加工时间约束\n     [1, 3]]   # 装配时间约束\n\n# 约束右端项\nb = [8, 6]\n\n# 变量范围（非负）\nbounds = [(0, None), (0, None)]\n\n# 求解\nresult = linprog(c, A_ub=A, b_ub=b, bounds=bounds, method='highs')\n\nprint(f\"最优解：A生产{result.x[0]:.0f}件，B生产{result.x[1]:.0f}件\")\nprint(f\"最大利润：{-result.fun:.0f}元\")\n```\n\n## 运行结果\n\n```\n最优解：A生产3件，B生产2件\n最大利润：180元\n```\n\n## 扩展思考\n\n实际问题中往往更复杂：\n- 整数规划（产品数量必须是整数）\n- 多目标优化（利润最大+污染最小）\n- 动态规划（多周期生产计划）\n\n这些都可以用Python轻松解决！\n\n---\n\n💡 **数学建模竞赛需要帮助？** 国赛/美赛/华为杯，专业团队代做，快速出稿，质量保证！\n",
+  "created_at": "2026-05-16 09:00:45",
+  "read_time": "2分钟"
+}

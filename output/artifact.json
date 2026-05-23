@@ -1,0 +1,13 @@
+{
+  "id": "20260523_154633_translator",
+  "name": "命令行英汉翻译工具",
+  "description": "从命令行参数读取英文单词，调用在线词典API返回中文释义、音标和例句",
+  "status": "delivered_with_minor_issues",
+  "review_rating": "MINOR",
+  "created_at": "20260523_154633",
+  "files": {
+    "code": "translator.py",
+    "audit": "translator_audit.md"
+  },
+  "summary": "587行Python脚本，双API数据源(dict.cn + Free Dictionary API)，零依赖，6场景测试通过"
+}

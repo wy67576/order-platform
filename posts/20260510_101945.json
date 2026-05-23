@@ -1,0 +1,12 @@
+{
+  "title": "Pandas数据处理10个必会技巧，效率提升10倍",
+  "tags": [
+    "Python",
+    "Pandas",
+    "数据处理",
+    "效率"
+  ],
+  "content": "# Pandas数据处理10个必会技巧\n\n做数据分析离不开pandas，这10个技巧让你的数据处理效率提升10倍！\n\n## 1. 快速读取大文件\n\n```python\n# 只读取前1000行预览\ndf = pd.read_csv('large_file.csv', nrows=1000)\n\n# 指定数据类型节省内存\ndf = pd.read_csv('data.csv', dtype={'id': 'int32', 'price': 'float32'})\n```\n\n## 2. 列操作\n\n```python\n# 选择多列\ndf[['name', 'price', 'sales']]\n\n# 重命名列\ndf.rename(columns={'old_name': 'new_name'}, inplace=True)\n```\n\n## 3. 条件筛选\n\n```python\n# 价格大于100且销量大于1000\ndf[(df['price'] > 100) & (df['sales'] > 1000)]\n```\n\n## 4. 分组聚合\n\n```python\n# 按类别统计平均价格和总销量\ndf.groupby('category').agg({\n    'price': 'mean',\n    'sales': 'sum'\n})\n```\n\n## 5-10. 更多技巧（略）\n\n掌握了这些，日常数据处理基本够用了！\n\n---\n\n💡 **需要数据处理或分析？** 联系QQ，专业高效，价格透明！\n",
+  "created_at": "2026-05-10 10:19:45",
+  "read_time": "2分钟"
+}

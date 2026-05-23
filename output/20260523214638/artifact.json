@@ -1,0 +1,65 @@
+{
+  "order_id": "20260523214638",
+  "order_name": "数学建模: 都行",
+  "type": "数学建模",
+  "created_at": "2026-05-23T21:46:38+08:00",
+  "delivered_at": "2026-05-23T21:55:00+08:00",
+  "status": "delivered",
+  "files": {
+    "deliverable": {
+      "path": "deliverable.py",
+      "description": "通用数学建模框架 - 主交付脚本",
+      "size_bytes": 45103,
+      "lines": 750
+    },
+    "review": {
+      "path": "review.md",
+      "description": "审查报告",
+      "size_bytes": 4808
+    },
+    "artifact": {
+      "path": "artifact.json",
+      "description": "元数据文件"
+    },
+    "images": [
+      {
+        "path": "regression_fit.png",
+        "description": "回归拟合图+残差图",
+        "size_bytes": 51068
+      },
+      {
+        "path": "classification_cm.png",
+        "description": "分类混淆矩阵热力图",
+        "size_bytes": 17059
+      },
+      {
+        "path": "clustering_scatter.png",
+        "description": "聚类散点图",
+        "size_bytes": 60182
+      }
+    ]
+  },
+  "modules": [
+    "DataPreprocessor - 数据预处理 (归一化/标准化/缺失值/多项式特征)",
+    "OptimizationModel - 优化模型 (线性规划/非线性规划/整数规划)",
+    "RegressionModel - 回归预测 (Linear/Ridge/Lasso/SVR/RF/Tree)",
+    "ClassificationModel - 分类模型 (Logistic/SVM/Tree/RF/KNN)",
+    "ClusteringModel - 聚类模型 (KMeans/层次/DBSCAN/GMM)",
+    "ModelEvaluator - 模型评估 (指标/交叉验证/网格搜索)",
+    "Visualizer - 可视化 (拟合图/混淆矩阵/聚类/收敛)",
+    "ModelSelector - 自动模型选择",
+    "ModelingPipeline - 一站式流水线",
+    "DataGenerator - 合成数据生成"
+  ],
+  "validation": {
+    "script_executed": true,
+    "all_tasks_passed": true,
+    "regression_r2": 0.991825,
+    "classification_accuracy": 0.8875,
+    "clustering_silhouette": 0.7975,
+    "linear_programming_optimal": "x=[20, 60], z=180",
+    "nonlinear_programming_optimal": "x=[2, 1], f=0"
+  },
+  "review_score": 9.8,
+  "dependencies": ["numpy", "scipy", "scikit-learn", "matplotlib", "pandas"]
+}

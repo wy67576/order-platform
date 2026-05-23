@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单管理 - 后台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, 'Microsoft YaHei', sans-serif; background: #f0f2f5; padding: 30px; }
+        h1 { font-size: 24px; color: #333; margin-bottom: 20px; }
+
+        /* 通用卡片 */
+        .section { background: white; border-radius: 12px; padding: 24px; margin-bottom: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .section h2 { font-size: 18px; color: #333; margin-bottom: 16px; }
+
+        /* 财务统计 */
+        .stats { display: flex; gap: 16px; flex-wrap: wrap; }
+        .stat { background: white; border-radius: 12px; padding: 20px 26px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); min-width: 140px; }
+        .stat .num { font-size: 28px; font-weight: bold; color: #667eea; }
+        .stat .num.income { color: #27ae60; }
+        .stat .num.expense { color: #e74c3c; }
+        .stat .num.profit { color: #f39c12; }
+        .stat .label { font-size: 13px; color: #999; margin-top: 4px; }
+
+        .finance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .finance-card { background: #f8f9fa; border-radius: 10px; padding: 16px; text-align: center; }
+        .finance-card .val { font-size: 22px; font-weight: bold; }
+        .finance-card .lbl { font-size: 12px; color: #999; margin-top: 3px; }
+
+        /* 订单 */
+        .order { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .order .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+        .order .type { background: #667eea; color: white; padding: 3px 12px; border-radius: 20px; font-size: 12px; }
+        .order .time { color: #999; font-size: 12px; }
+        .order .desc { color: #555; line-height: 1.6; font-size: 14px; margin-bottom: 10px; white-space: pre-wrap; }
+        .order .meta { color: #777; font-size: 13px; }
+        .order .meta span { margin-right: 20px; }
+        .empty { text-align: center; padding: 60px; color: #999; }
+        .empty .icon { font-size: 48px; margin-bottom: 10px; }
+        .badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .badge-waiting { background: #f0f0f0; color: #999; }
+        .badge-pending { background: #fff8e1; color: #f57f17; }
+        .badge-processing { background: #e3f2fd; color: #1565c0; }
+        .badge-completed { background: #e8f5e9; color: #2e7d32; }
+        .badge-completed_warnings { background: #fff3e0; color: #e65100; }
+        .badge-failed { background: #ffebee; color: #c62828; }
+        .btn-small { padding: 4px 14px; border: none; border-radius: 20px; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+        .btn-run { background: #667eea; color: white; }
+        .btn-run:hover { background: #5566d4; }
+        .btn-run:disabled { background: #ccc; cursor: not-allowed; }
+        .output-link { color: #667eea; text-decoration: none; font-size: 12px; margin-left: 8px; }
+        .output-link:hover { text-decoration: underline; }
+
+        /* 报价展示 */
+        .quote-mini { background: #f8f4ff; border: 1px solid #e8dfff; border-radius: 8px; padding: 10px 14px; margin-top: 8px; display: inline-block; font-size: 13px; }
+        .quote-mini .q-total { font-weight: bold; color: #e74c3c; }
+        .btn-copy { padding: 3px 12px; border: 1px solid #667eea; background: white; color: #667eea; border-radius: 20px; font-size: 11px; cursor: pointer; transition: all 0.2s; }
+        .btn-copy:hover { background: #667eea; color: white; }
+        .btn-copy.copied { background: #27ae60; color: white; border-color: #27ae60; }
+
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 24px; border-radius: 50px; font-size: 14px; opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999; }
+        .toast.show { opacity: 1; }
+
+        /* 财务明细表格 */
+        .finance-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .finance-table th { text-align: left; padding: 8px 10px; border-bottom: 2px solid #eee; color: #999; font-weight: normal; }
+        .finance-table td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; }
+        .finance-table tr:hover td { background: #f8f9fa; }
+        .finance-table .profit-plus { color: #27ae60; }
+        .finance-table .profit-minus { color: #e74c3c; }
+    </style>
+</head>
+<body>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <h1>📋 订单管理 <span style="font-size:14px;color:#999;font-weight:normal;">（含OPC流水线）</span></h1>
+        <div>
+            <a href="/admin/consultations" style="color:#667eea;text-decoration:none;font-size:13px;padding:6px 14px;border:1px solid #667eea;border-radius:20px;margin-right:8px;">💬 咨询管理</a>
+            <span style="font-size:12px;color:#999;margin-right:12px;">🔒 安全通道</span>
+            <a href="/admin/logout" style="color:#e74c3c;text-decoration:none;font-size:13px;padding:6px 14px;border:1px solid #e74c3c;border-radius:20px;">退出登录</a>
+        </div>
+    </div>
+
+    <!-- ====== 财务面板 ====== -->
+    <div class="section">
+        <h2>💰 财务概览</h2>
+        <div class="finance-grid">
+            <div class="finance-card">
+                <div class="val" style="color:#667eea;">{{ finance.total_orders }}</div>
+                <div class="lbl">总订单</div>
+            </div>
+            <div class="finance-card">
+                <div class="val" style="color:#3498db;">{{ finance.quoted }}</div>
+                <div class="lbl">已报价</div>
+            </div>
+            <div class="finance-card">
+                <div class="val" style="color:#f39c12;">{{ finance.paid }}</div>
+                <div class="lbl">已收款</div>
+            </div>
+            <div class="finance-card">
+                <div class="val" style="color:#27ae60;">{{ finance.delivered }}</div>
+                <div class="lbl">已交付</div>
+            </div>
+            <div class="finance-card">
+                <div class="val income">¥{{ "%.0f"|format(finance.total_income) }}</div>
+                <div class="lbl">总收入</div>
+            </div>
+            <div class="finance-card">
+                <div class="val expense">¥{{ "%.0f"|format(finance.total_expense) }}</div>
+                <div class="lbl">总支出</div>
+            </div>
+            <div class="finance-card">
+                <div class="val" style="color:#8e44ad;">¥{{ "%.0f"|format(finance.total_profit) }}</div>
+                <div class="lbl">净利润</div>
+            </div>
+        </div>
+
+        {% if finance.orders %}
+        <details>
+            <summary style="cursor:pointer;font-size:14px;color:#667eea;">📑 查看财务明细（{{ finance.orders|length }} 笔）</summary>
+            <table class="finance-table" style="margin-top:12px;">
+                <thead>
+                    <tr><th>订单</th><th>名称</th><th>报价</th><th>实收</th><th>成本</th><th>利润</th><th>状态</th></tr>
+                </thead>
+                <tbody>
+                {% for f in finance.orders %}
+                    <tr>
+                        <td style="color:#999;">#{{ f.order_id[-8:] }}</td>
+                        <td>{{ f.name[:20] }}</td>
+                        <td>¥{{ f.quote }}</td>
+                        <td>¥{{ f.actual_received }}</td>
+                        <td>¥{{ f.cost }}</td>
+                        <td class="{% if f.profit >= 0 %}profit-plus{% else %}profit-minus{% endif %}">¥{{ f.profit }}</td>
+                        <td>{{ f.status }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </details>
+        {% endif %}
+    </div>
+
+    <!-- ====== 订单列表 ====== -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+        <h2 style="font-size:18px;color:#333;">📦 订单列表</h2>
+        <div class="stats" style="display:inline-flex;gap:10px;">
+            <div class="stat" style="padding:10px 18px;min-width:auto;">
+                <div class="num" style="font-size:20px;">{{ orders|length }}</div>
+                <div class="label" style="font-size:11px;">总订单</div>
+            </div>
+            <div class="stat" style="padding:10px 18px;min-width:auto;">
+                <div class="num" style="font-size:20px;">{{ orders|selectattr('status', 'equalto', '待处理')|list|length }}</div>
+                <div class="label" style="font-size:11px;">待处理</div>
+            </div>
+            <div class="stat" style="padding:10px 18px;min-width:auto;">
+                <div class="num" style="font-size:20px;color:#27ae60;">{{ orders|selectattr('pipeline_status', 'equalto', 'completed')|list|length + orders|selectattr('pipeline_status', 'equalto', 'completed_warnings')|list|length }}</div>
+                <div class="label" style="font-size:11px;">已完成</div>
+            </div>
+        </div>
+    </div>
+
+    {% if orders %}
+        {% for order in orders|reverse %}
+        <div class="order" id="order-{{ order.id }}">
+            <div class="header">
+                <span class="type">{{ order.type }}</span>
+                <span>
+                    <span class="badge badge-{{ order.pipeline_status or 'waiting' }}">
+                        {% if order.status == '待确认' %}💳 <strong style="color:#f59e0b;">待确认收款</strong>
+                        {% elif order.pipeline_status == 'waiting' %}📋 等待中
+                        {% elif order.pipeline_status == 'pending' %}⏳ 排队中
+                        {% elif order.pipeline_status == 'processing' %}⚙️ 处理中
+                        {% elif order.pipeline_status == 'completed' %}✅ 已完成
+                        {% elif order.pipeline_status == 'completed_warnings' %}⚠️ 有警告
+                        {% elif order.pipeline_status == 'failed' %}❌ 失败
+                        {% else %}📋 等待中{% endif %}
+                    </span>
+                    {% if order.status == '待确认' %}
+                    <button class="btn-small" style="background:#16a34a;color:white;font-weight:600;" onclick="verifyPayment('{{ order.id }}')">
+                        ✅ 确认收款
+                    </button>
+                    {% endif %}
+                    {% if order.payment_confirmed %}
+                    <span style="display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:500;background:#d1fae5;color:#065f46;margin-left:6px;">💳 已付款</span>
+                    {% endif %}
+                    {% if order.total_paid %}
+                    <span style="display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;background:{% if order.remaining and order.remaining > 0 %}#fef3c7;color:#92400e{% else %}#d1fae5;color:#065f46{% endif %};margin-left:4px;">
+                      ¥{{ "%.0f"|format(order.total_paid) }}{% if order.remaining and order.remaining > 0 %} / ¥{{ "%.0f"|format(order.remaining) }}余{% endif %}
+                    </span>
+                    {% endif %}
+                    <button class="btn-small btn-run" onclick="runPipeline('{{ order.id }}')" id="btn-{{ order.id }}"
+                        {% if order.pipeline_status == 'pending' or order.pipeline_status == 'processing' %}disabled{% endif %}>
+                        🚀 跑流水线
+                    </button>
+                </span>
+                <span class="time">{{ order.created_at }}</span>
+            </div>
+            <div class="desc">{{ order.description }}</div>
+            <div class="meta">
+                <span>💰 {{ order.budget }}</span>
+                <span>⏱ {{ order.deadline }}</span>
+                <span>📞 {{ order.contact }}</span>
+                <span>👤 {{ order.name }}</span>
+                <span>#{{ order.id }}</span>
+                {% if order.pipeline_status == 'completed' or order.pipeline_status == 'completed_warnings' %}
+                <a href="/output/{{ order.id }}/" class="output-link" target="_blank">📂 查看产出</a>
+                {% endif %}
+            </div>
+            {% if order.quote %}
+            <div class="quote-mini">
+                报价: ¥{{ order.quote.quote.subtotal }}
+                ({{ order.quote.analysis.complexity_name }},
+                {{ order.quote.analysis.estimated_hours }}h)
+                <button class="btn-copy" onclick="copyQuote({{ order.id|tojson }}, {{ order.quote|tojson }})">📋 复制</button>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty">
+            <div class="icon">📭</div>
+            <p>还没有新订单</p>
+        </div>
+    {% endif %}
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function verifyPayment(orderId) {
+        const btn = event.target;
+        btn.disabled = true;
+        btn.textContent = "⏳ 确认中...";
+        fetch("/api/admin/verify-payment/" + orderId, { method: "POST" })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    btn.textContent = "✅ 已收款";
+                    showToast("✅ 收款确认，流水线已启动！");
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    btn.textContent = "❌ " + (data.error || "失败");
+                    btn.disabled = false;
+                }
+            })
+            .catch(() => {
+                btn.textContent = "❌ 网络错误";
+                btn.disabled = false;
+            });
+    }
+
+    function runPipeline(orderId) {
+        const btn = document.getElementById("btn-" + orderId);
+        btn.disabled = true;
+        btn.textContent = "⏳ 已触发...";
+
+        fetch("/api/pipeline/trigger/" + orderId, { method: "POST" })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    btn.textContent = "✅ 已触发";
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    btn.textContent = "❌ 失败";
+                    btn.disabled = false;
+                }
+            })
+            .catch(() => {
+                btn.textContent = "❌ 网络错误";
+                btn.disabled = false;
+            });
+    }
+
+    function copyQuote(orderId, quote) {
+        let text = '📋 OPC 报价单\n';
+        text += '═══════════════════\n';
+        text += `需求类型: ${quote.analysis.type_name}\n`;
+        text += `复杂度: ${quote.analysis.complexity_name}\n`;
+        text += `预估工时: ${quote.analysis.estimated_hours} 小时\n`;
+        text += `━━━━━━━━━━━━━━━━━━━\n`;
+        (quote.quote.items || []).forEach(item => {
+            text += `${item.name}: ¥${item.price}\n`;
+        });
+        text += `━━━━━━━━━━━━━━━━━━━\n`;
+        text += `💰 总计: ¥${quote.quote.subtotal}\n`;
+        text += `═══════════════════\n`;
+        text += `订单号: ${orderId}`;
+
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('✅ 报价已复制！可直接发给客户');
+        }).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('✅ 已复制！');
+        });
+    }
+
+    // 自动刷新队列中的订单状态
+    setInterval(() => {
+        const badges = document.querySelectorAll(".badge-pending, .badge-processing");
+        if (badges.length > 0) {
+            location.reload();
+        }
+    }, 10000);
+    </script>
+</body>
+</html>
